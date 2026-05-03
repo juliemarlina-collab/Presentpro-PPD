@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PresentPro PPD</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0b0f1a;
+      --surface:  #131929;
+      --border:   rgba(255,255,255,0.08);
+      --teal:     #00d4aa;
+      --teal2:    #00b894;
+      --amber:    #ffc542;
+      --rose:     #ff6b81;
+      --sky:      #38bdf8;
+      --white:    #f0f4ff;
+      --muted:    #8896b0;
+      --text:     #d4dff5;
+      --card:     rgba(20,30,55,0.85);
+      --radius:   20px;
+      --font:     'Outfit', sans-serif;
+      --body:     'DM Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── BG DECORATION ─── */
+    body::before {
+      content:"";
+      position:fixed; inset:0; pointer-events:none; z-index:0;
+      background:
+        radial-gradient(ellipse 60% 40% at 15% 10%, rgba(0,212,170,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 85% 80%, rgba(255,197,66,0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 30% at 50% 50%, rgba(56,189,248,0.06) 0%, transparent 60%);
+    }
+
+    /* ─── LAYOUT ─── */
+    .shell { position:relative; z-index:1; max-width:860px; margin:0 auto; padding:0 18px 80px; }
+
+    /* ─── TOP NAV ─── */
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:18px 0 22px;
+    }
+    .logo { display:flex; align-items:center; gap:10px; }
+    .logo-icon {
+      width:40px; height:40px; border-radius:12px;
+      background:linear-gradient(135deg, var(--teal), var(--sky));
+      display:grid; place-items:center;
+      font-family:var(--font); font-weight:900; font-size:20px; color:#061026;
+    }
+    .logo-name { font-family:var(--font); font-weight:900; font-size:18px; color:var(--white); line-height:1; }
+    .logo-name small { display:block; font-size:11px; font-weight:500; color:var(--muted); margin-top:2px; letter-spacing:.05em; }
+    .topbar-badge {
+      background:rgba(0,212,170,0.12); border:1px solid rgba(0,212,170,0.35);
+      color:var(--teal); border-radius:999px; padding:5px 13px;
+      font-size:12px; font-family:var(--font); font-weight:700; letter-spacing:.06em;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      text-align:center; padding:40px 0 36px;
+    }
+    .hero-eyebrow {
+      display:inline-block; margin-bottom:18px;
+      background:rgba(0,212,170,0.1); border:1px solid rgba(0,212,170,0.3);
+      color:var(--teal); border-radius:999px; padding:6px 16px;
+      font-family:var(--font); font-size:13px; font-weight:700; letter-spacing:.08em;
+    }
+    .hero h1 {
+      font-family:var(--font); font-weight:900;
+      font-size:clamp(34px,6vw,58px); line-height:1.0;
+      color:var(--white); letter-spacing:-.03em; margin-bottom:14px;
+    }
+    .hero h1 em { font-style:normal; color:var(--teal); }
+    .hero p { font-size:17px; color:var(--muted); line-height:1.65; max-width:560px; margin:0 auto 28px; }
+
+    /* ─── PROBLEM PILLS ─── */
+    .pills { display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin-bottom:36px; }
+    .pill {
+      background:rgba(255,107,129,0.1); border:1px solid rgba(255,107,129,0.28);
+      color:#ff8fa3; border-radius:999px; padding:7px 15px;
+      font-size:14px; font-family:var(--font); font-weight:600;
+    }
+    .pill::before { content:"⚡ "; }
+
+    /* ─── TOOL TABS ─── */
+    .tabs {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:6px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:calc(var(--radius) + 4px); padding:6px; margin-bottom:28px;
+    }
+    .tab {
+      border:none; background:transparent; color:var(--muted);
+      font-family:var(--font); font-weight:700; font-size:13px;
+      padding:12px 8px; border-radius:var(--radius); cursor:pointer;
+      transition:.18s ease; text-align:center; line-height:1.3;
+    }
+    .tab:hover { color:var(--white); background:rgba(255,255,255,0.05); }
+    .tab.active { background:linear-gradient(135deg, var(--teal), var(--sky)); color:#061026; }
+    .tab .tab-icon { font-size:18px; display:block; margin-bottom:4px; }
+
+    /* ─── TOOL PANELS ─── */
+    .panel { display:none; }
+    .panel.active { display:block; animation:fadeUp .3s ease; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ─── CARD ─── */
+    .card {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:var(--radius); padding:28px;
+      backdrop-filter:blur(12px);
+    }
+    .card + .card { margin-top:16px; }
+    .card-header {
+      display:flex; align-items:flex-start; gap:14px; margin-bottom:20px;
+    }
+    .card-icon {
+      width:46px; height:46px; border-radius:14px; flex-shrink:0;
+      display:grid; place-items:center; font-size:22px;
+    }
+    .card-icon.teal { background:rgba(0,212,170,0.15); }
+    .card-icon.amber { background:rgba(255,197,66,0.15); }
+    .card-icon.rose { background:rgba(255,107,129,0.15); }
+    .card-title { font-family:var(--font); font-weight:900; font-size:19px; color:var(--white); margin-bottom:4px; }
+    .card-desc { font-size:14px; color:var(--muted); line-height:1.5; }
+
+    /* ─── FORM ─── */
+    label { display:block; font-family:var(--font); font-weight:700; font-size:13px;
+      color:var(--muted); letter-spacing:.05em; margin-bottom:8px; }
+    input, textarea, select {
+      width:100%; background:rgba(255,255,255,0.05); border:1px solid var(--border);
+      border-radius:12px; color:var(--white); font-family:var(--body); font-size:15px;
+      padding:13px 16px; outline:none; transition:.18s;
+      resize:vertical;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color:rgba(0,212,170,0.5);
+      background:rgba(0,212,170,0.05);
+      box-shadow:0 0 0 3px rgba(0,212,170,0.08);
+    }
+    select option { background:#131929; }
+    .field { margin-bottom:16px; }
+    .field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      font-family:var(--font); font-weight:800; font-size:15px;
+      border:none; border-radius:14px; cursor:pointer; transition:.18s;
+      display:inline-flex; align-items:center; gap:8px; padding:14px 24px;
+    }
+    .btn-primary {
+      background:linear-gradient(135deg, var(--teal), var(--sky));
+      color:#061026; box-shadow:0 4px 20px rgba(0,212,170,0.25);
+    }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,212,170,0.35); }
+    .btn-primary:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+    .btn-outline {
+      background:transparent; border:1px solid var(--border); color:var(--muted);
+    }
+    .btn-outline:hover { border-color:var(--teal); color:var(--teal); }
+    .btn-amber {
+      background:linear-gradient(135deg, var(--amber), #ff9f43);
+      color:#061026; box-shadow:0 4px 20px rgba(255,197,66,0.25);
+    }
+    .btn-amber:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(255,197,66,0.35); }
+    .btn-rose {
+      background:linear-gradient(135deg, var(--rose), #ff4757);
+      color:#fff; box-shadow:0 4px 20px rgba(255,107,129,0.25);
+    }
+    .btn-rose:hover { transform:translateY(-2px); }
+    .btn-full { width:100%; justify-content:center; }
+
+    /* ─── RESULT BOX ─── */
+    .result-wrap { margin-top:20px; display:none; }
+    .result-wrap.show { display:block; animation:fadeUp .3s ease; }
+    .result-header {
+      display:flex; align-items:center; gap:10px; margin-bottom:12px;
+    }
+    .result-dot { width:10px; height:10px; border-radius:50%; background:var(--teal); box-shadow:0 0 10px var(--teal); }
+    .result-label { font-family:var(--font); font-weight:800; font-size:13px; color:var(--teal); letter-spacing:.06em; }
+    .result-box {
+      background:rgba(0,0,0,0.35); border:1px solid rgba(0,212,170,0.2);
+      border-radius:14px; padding:22px; font-size:15px; line-height:1.75;
+      color:var(--text); white-space:pre-wrap;
+      max-height:480px; overflow-y:auto;
+    }
+    .result-box::-webkit-scrollbar { width:5px; }
+    .result-box::-webkit-scrollbar-thumb { background:rgba(0,212,170,0.3); border-radius:3px; }
+    .copy-row { display:flex; justify-content:flex-end; margin-top:10px; }
+
+    /* ─── LOADING ─── */
+    .loader { display:none; align-items:center; gap:12px; padding:16px; color:var(--muted); font-size:14px; }
+    .loader.show { display:flex; }
+    .spinner {
+      width:22px; height:22px; border:2px solid rgba(0,212,170,0.2);
+      border-top-color:var(--teal); border-radius:50%;
+      animation:spin .7s linear infinite; flex-shrink:0;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* ─── CONFIDENCE SECTION ─── */
+    .fear-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:20px; }
+    .fear-btn {
+      background:rgba(255,255,255,0.04); border:1px solid var(--border);
+      border-radius:14px; padding:14px; text-align:left; cursor:pointer;
+      transition:.18s; color:var(--text); font-family:var(--body); font-size:14px;
+    }
+    .fear-btn:hover { border-color:rgba(255,197,66,0.4); background:rgba(255,197,66,0.06); }
+    .fear-btn.selected { border-color:var(--amber); background:rgba(255,197,66,0.1); color:var(--white); }
+    .fear-btn .fear-icon { font-size:22px; display:block; margin-bottom:6px; }
+    .fear-btn .fear-label { font-weight:600; display:block; margin-bottom:2px; }
+    .fear-btn .fear-sub { font-size:12px; color:var(--muted); }
+
+    /* ─── BREATHING GUIDE ─── */
+    .breathing-card {
+      background:rgba(0,0,0,0.3); border:1px solid rgba(56,189,248,0.2);
+      border-radius:14px; padding:22px; text-align:center; margin-top:16px;
+    }
+    .breath-circle {
+      width:100px; height:100px; border-radius:50%; margin:0 auto 14px;
+      border:3px solid var(--sky);
+      display:grid; place-items:center;
+      font-family:var(--font); font-weight:900; font-size:14px; color:var(--sky);
+      animation:breathe 8s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%,100% { transform:scale(1); box-shadow:0 0 0 0 rgba(56,189,248,0.3); }
+      40% { transform:scale(1.3); box-shadow:0 0 0 20px rgba(56,189,248,0); }
+      50% { transform:scale(1.3); }
+      90% { transform:scale(1); }
+    }
+    .breath-label { font-family:var(--font); font-weight:700; font-size:13px; color:var(--muted); }
+
+    /* ─── CHECKLIST ─── */
+    .checklist { list-style:none; }
+    .checklist li {
+      display:flex; align-items:flex-start; gap:12px;
+      padding:11px 0; border-bottom:1px solid var(--border); font-size:15px;
+    }
+    .checklist li:last-child { border-bottom:none; }
+    .check-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+    .check-text { color:var(--text); line-height:1.5; }
+
+    /* ─── SECTION DIVIDER ─── */
+    .divider { display:flex; align-items:center; gap:12px; margin:20px 0; color:var(--muted); font-size:12px; letter-spacing:.06em; font-family:var(--font); font-weight:700; }
+    .divider::before, .divider::after { content:""; flex:1; height:1px; background:var(--border); }
+
+    /* ─── TOAST ─── */
+    #toast {
+      position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(20px);
+      background:rgba(0,212,170,0.15); border:1px solid rgba(0,212,170,0.4);
+      color:var(--teal); border-radius:999px; padding:10px 22px;
+      font-family:var(--font); font-weight:700; font-size:14px;
+      opacity:0; transition:.25s ease; z-index:100; pointer-events:none;
+    }
+    #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align:center; padding:18px; color:var(--muted); font-size:13px;
+      border-top:1px solid var(--border); margin-top:40px;
+    }
+
+    @media(max-width:600px) {
+      .tabs { grid-template-columns:1fr; }
+      .field-row { grid-template-columns:1fr; }
+      .fear-grid { grid-template-columns:1fr; }
+      .hero h1 { font-size:32px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-icon">P</div>
+      <div class="logo-name">
+        PresentPro PPD
+        <small>Politeknik Port Dickson</small>
+      </div>
+    </div>
+    <div class="topbar-badge">AI POWERED</div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">SOLVING THE REAL PRESENTATION PROBLEMS AT PPD</div>
+    <h1>Present with <em>Clarity</em>,<br/>Speak with <em>Confidence</em></h1>
+    <p>Three AI tools built for students, staff, and lecturers at Politeknik Port Dickson — so you always know what to say, how to say it, and how to feel ready.</p>
+    <div class="pills">
+      <div class="pill">Don't know how to start</div>
+      <div class="pill">Unsure what to say</div>
+      <div class="pill">Feeling nervous</div>
+      <div class="pill">Struggling with confidence</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('builder')">
+      <span class="tab-icon">🧩</span>Slide Builder
+    </button>
+    <button class="tab" onclick="switchTab('script')">
+      <span class="tab-icon">🎤</span>Speaking Script
+    </button>
+    <button class="tab" onclick="switchTab('coach')">
+      <span class="tab-icon">💪</span>Confidence Coach
+    </button>
+  </div>
+
+  <!-- ═══ PANEL 1: SLIDE BUILDER ═══ -->
+  <div id="panel-builder" class="panel active">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon teal">🧩</div>
+        <div>
+          <div class="card-title">AI Slide Builder</div>
+          <div class="card-desc">Tell us your topic — we'll create a clear, structured slide outline with talking points so you know exactly what to put on each slide.</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>YOUR PRESENTATION TOPIC</label>
+        <input type="text" id="b-topic" placeholder="e.g. The importance of renewable energy in Malaysia" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>PRESENTATION TYPE</label>
+          <select id="b-type">
+            <option value="class presentation">Class Presentation</option>
+            <option value="FYP/project pitch">FYP / Project Pitch</option>
+            <option value="staff briefing">Staff Briefing</option>
+            <option value="innovation sharing">Innovation Sharing</option>
+            <option value="meeting report">Meeting Report</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>NUMBER OF SLIDES</label>
+          <select id="b-slides">
+            <option value="5">5 slides (short)</option>
+            <option value="7" selected>7 slides (standard)</option>
+            <option value="10">10 slides (detailed)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>AUDIENCE</label>
+        <select id="b-audience">
+          <option value="lecturers and classmates">Lecturers & Classmates</option>
+          <option value="academic supervisor">Academic Supervisor</option>
+          <option value="industry panel">Industry Panel / Judges</option>
+          <option value="management and superiors">Management & Superiors</option>
+          <option value="general public">General Public</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary btn-full" onclick="runSlideBuilder()" id="b-btn">
+        <span>✨</span> Generate My Slide Outline
+      </button>
+
+      <div class="loader" id="b-loader">
+        <div class="spinner"></div>
+        <span>Building your personalised slide structure…</span>
+      </div>
+
+      <div class="result-wrap" id="b-result">
+        <div class="result-header">
+          <div class="result-dot"></div>
+          <div class="result-label">YOUR SLIDE OUTLINE IS READY</div>
+        </div>
+        <div class="result-box" id="b-output"></div>
+        <div class="copy-row">
+          <button class="btn btn-outline" onclick="copyResult('b-output')">📋 Copy Outline</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PANEL 2: SPEAKING SCRIPT ═══ -->
+  <div id="panel-script" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon amber">🎤</div>
+        <div>
+          <div class="card-title">Speaking Script Generator</div>
+          <div class="card-desc">Never be unsure what to say again. Enter your slide title and key point — get a natural, easy-to-remember script to deliver with confidence.</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>SLIDE TITLE / SECTION</label>
+        <input type="text" id="s-slide" placeholder="e.g. Introduction, Problem Statement, Conclusion…" />
+      </div>
+
+      <div class="field">
+        <label>KEY POINTS YOU WANT TO COVER (bullet points or notes)</label>
+        <textarea id="s-points" rows="4" placeholder="e.g.&#10;- Renewable energy is important&#10;- Malaysia has good solar potential&#10;- We need to act now"></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>SPEAKING STYLE</label>
+          <select id="s-style">
+            <option value="simple and clear">Simple & Clear (low-proficiency friendly)</option>
+            <option value="semi-formal and confident">Semi-formal & Confident</option>
+            <option value="formal and professional">Formal & Professional</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>TARGET DURATION</label>
+          <select id="s-duration">
+            <option value="30 seconds">30 seconds (intro/close)</option>
+            <option value="1 minute" selected>1 minute (standard slide)</option>
+            <option value="2 minutes">2 minutes (detailed section)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-amber btn-full" onclick="runScript()" id="s-btn">
+        <span>🎙️</span> Write My Speaking Script
+      </button>
+
+      <div class="loader" id="s-loader">
+        <div class="spinner" style="border-top-color:var(--amber)"></div>
+        <span>Writing your natural speaking script…</span>
+      </div>
+
+      <div class="result-wrap" id="s-result">
+        <div class="result-header">
+          <div class="result-dot" style="background:var(--amber);box-shadow:0 0 10px var(--amber)"></div>
+          <div class="result-label" style="color:var(--amber)">YOUR SCRIPT IS READY — READ IT OUT LOUD!</div>
+        </div>
+        <div class="result-box" id="s-output" style="border-color:rgba(255,197,66,0.2)"></div>
+        <div class="copy-row">
+          <button class="btn btn-outline" onclick="copyResult('s-output')">📋 Copy Script</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PANEL 3: CONFIDENCE COACH ═══ -->
+  <div id="panel-coach" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon rose">💪</div>
+        <div>
+          <div class="card-title">Confidence Coach</div>
+          <div class="card-desc">Tell us your biggest fear — get personalised tips, a breathing exercise, and a pre-presentation checklist to calm your nerves and walk in ready.</div>
+        </div>
+      </div>
+
+      <label>WHAT IS YOUR BIGGEST PRESENTATION FEAR?</label>
+      <div class="fear-grid">
+        <button class="fear-btn" onclick="selectFear(this, 'forgetting what to say and going blank')">
+          <span class="fear-icon">😰</span>
+          <span class="fear-label">Going blank</span>
+          <span class="fear-sub">Forgetting everything mid-presentation</span>
+        </button>
+        <button class="fear-btn" onclick="selectFear(this, 'people judging me and laughing')">
+          <span class="fear-icon">👀</span>
+          <span class="fear-label">Being judged</span>
+          <span class="fear-sub">Fear of people watching and criticising</span>
+        </button>
+        <button class="fear-btn" onclick="selectFear(this, 'mispronouncing English words or making grammar mistakes')">
+          <span class="fear-icon">🗣️</span>
+          <span class="fear-label">My English</span>
+          <span class="fear-sub">Worried about pronunciation and grammar</span>
+        </button>
+        <button class="fear-btn" onclick="selectFear(this, 'my voice trembling and shaking hands')">
+          <span class="fear-icon">🫨</span>
+          <span class="fear-label">Shaking & trembling</span>
+          <span class="fear-sub">Physical nervousness, shaky voice</span>
+        </button>
+        <button class="fear-btn" onclick="selectFear(this, 'not knowing enough about the topic and being asked hard questions')">
+          <span class="fear-icon">❓</span>
+          <span class="fear-label">Hard questions</span>
+          <span class="fear-sub">Worried about Q&A and not knowing answers</span>
+        </button>
+        <button class="fear-btn" onclick="selectFear(this, 'my slide design looking bad or unprofessional')">
+          <span class="fear-icon">📊</span>
+          <span class="fear-label">My slides look bad</span>
+          <span class="fear-sub">Worried about messy or ugly slides</span>
+        </button>
+      </div>
+
+      <div class="field" style="margin-top:6px">
+        <label>TELL US MORE (OPTIONAL)</label>
+        <input type="text" id="c-extra" placeholder="e.g. This is my FYP defence and I've never presented to a panel before…" />
+      </div>
+
+      <button class="btn btn-rose btn-full" onclick="runCoach()" id="c-btn">
+        <span>🌟</span> Get My Personalised Confidence Plan
+      </button>
+
+      <div class="loader" id="c-loader">
+        <div class="spinner" style="border-top-color:var(--rose)"></div>
+        <span>Creating your personalised confidence plan…</span>
+      </div>
+
+      <div class="result-wrap" id="c-result">
+        <div class="result-header">
+          <div class="result-dot" style="background:var(--rose);box-shadow:0 0 10px var(--rose)"></div>
+          <div class="result-label" style="color:var(--rose)">YOUR CONFIDENCE PLAN</div>
+        </div>
+        <div class="result-box" id="c-output" style="border-color:rgba(255,107,129,0.2)"></div>
+        <div class="copy-row">
+          <button class="btn btn-outline" onclick="copyResult('c-output')">📋 Copy Plan</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider">BREATHING EXERCISE — DO THIS BEFORE YOU PRESENT</div>
+
+    <div class="card breathing-card">
+      <div class="breath-circle" id="breathCircle">Breathe</div>
+      <p style="color:var(--text);font-family:var(--font);font-weight:700;margin-bottom:6px" id="breathText">Breathe In…</p>
+      <p class="breath-label">Follow the circle — 4 seconds in, 4 seconds hold, 4 seconds out. Repeat 3 times before presenting.</p>
+    </div>
+
+    <div class="divider">PRE-PRESENTATION CHECKLIST</div>
+
+    <div class="card">
+      <ul class="checklist">
+        <li><span class="check-icon">✅</span><span class="check-text"><strong>Know your opening line.</strong> Practise your first 2 sentences until they feel natural — a strong start builds confidence.</span></li>
+        <li><span class="check-icon">✅</span><span class="check-text"><strong>Arrive early and test the equipment.</strong> Check the projector, clicker, and audio before the audience arrives.</span></li>
+        <li><span class="check-icon">✅</span><span class="check-text"><strong>Read your slides out loud once.</strong> Not to memorise — just to hear your own voice and feel comfortable.</span></li>
+        <li><span class="check-icon">✅</span><span class="check-text"><strong>Drink water beforehand.</strong> A dry throat makes your voice shaky. Water helps.</span></li>
+        <li><span class="check-icon">✅</span><span class="check-text"><strong>It is okay to pause.</strong> Silence is not failure — a short pause to think looks confident, not lost.</span></li>
+        <li><span class="check-icon">✅</span><span class="check-text"><strong>Your audience wants you to succeed.</strong> Lecturers, classmates, and panels are not there to judge you — they are there to learn from you.</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<footer>PresentPro PPD — Built for Politeknik Port Dickson &nbsp;·&nbsp; Prototype for demonstration</footer>
+
+<div id="toast">Copied to clipboard!</div>
+
+<script>
+  // ── Tab switching ──
+  function switchTab(id) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    document.getElementById('panel-' + id).classList.add('active');
+  }
+
+  // ── Fear selection ──
+  let selectedFear = '';
+  function selectFear(el, fear) {
+    document.querySelectorAll('.fear-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedFear = fear;
+  }
+
+  // ── Anthropic API call ──
+  async function callClaude(prompt) {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    return data.content.map(b => b.text || '').join('');
+  }
+
+  // ── Slide Builder ──
+  async function runSlideBuilder() {
+    const topic = document.getElementById('b-topic').value.trim();
+    if (!topic) { alert('Please enter your presentation topic first.'); return; }
+    const type    = document.getElementById('b-type').value;
+    const slides  = document.getElementById('b-slides').value;
+    const audience = document.getElementById('b-audience').value;
+
+    setLoading('b', true);
+    try {
+      const prompt = `You are a presentation coach for Malaysian polytechnic students and staff at Politeknik Port Dickson (PPD).
+
+A user needs help structuring their ${type} about: "${topic}"
+Audience: ${audience}
+Number of slides: ${slides}
+
+Create a clear, practical slide outline with:
+1. A numbered list of ${slides} slides
+2. For each slide: the SLIDE TITLE and 2–3 concise TALKING POINTS (what to actually SAY, not just bullet point keywords)
+3. Keep language simple and natural — suitable for students who may not be confident English speakers
+4. End with a short "Presenter Tip" for this specific topic
+
+Format it clearly with slide numbers, titles in CAPS, and talking points as short sentences. Be encouraging and practical.`;
+
+      const result = await callClaude(prompt);
+      document.getElementById('b-output').textContent = result;
+      document.getElementById('b-result').classList.add('show');
+    } catch(e) {
+      document.getElementById('b-output').textContent = 'Sorry, something went wrong. Please try again.';
+      document.getElementById('b-result').classList.add('show');
+    }
+    setLoading('b', false);
+  }
+
+  // ── Speaking Script ──
+  async function runScript() {
+    const slide  = document.getElementById('s-slide').value.trim();
+    const points = document.getElementById('s-points').value.trim();
+    if (!slide || !points) { alert('Please fill in the slide title and your key points.'); return; }
+    const style    = document.getElementById('s-style').value;
+    const duration = document.getElementById('s-duration').value;
+
+    setLoading('s', true);
+    try {
+      const prompt = `You are a speaking coach for Malaysian polytechnic students at Politeknik Port Dickson (PPD). Many students feel nervous, do not know what to say, and lack confidence in English.
+
+Write a natural, spoken script for this presentation slide:
+Slide title: ${slide}
+Key points: ${points}
+Speaking style: ${style}
+Target duration: ${duration}
+
+Rules:
+- Write it as SPOKEN WORDS, not as a formal essay
+- Use simple, natural English sentences a polytechnic student can say comfortably
+- Include a smooth transition phrase at the start (how to begin this slide) and end (how to move to the next slide)
+- Add a [PAUSE] marker where they should pause for effect
+- Keep sentences short (max 12 words each)
+- Do NOT use complex vocabulary unless the topic requires it
+- At the end, add a "Practice Tip" with one specific advice for delivering this particular section
+
+Label the script clearly: OPENING LINE, MAIN CONTENT, CLOSING / TRANSITION.`;
+
+      const result = await callClaude(prompt);
+      document.getElementById('s-output').textContent = result;
+      document.getElementById('s-result').classList.add('show');
+    } catch(e) {
+      document.getElementById('s-output').textContent = 'Sorry, something went wrong. Please try again.';
+      document.getElementById('s-result').classList.add('show');
+    }
+    setLoading('s', false);
+  }
+
+  // ── Confidence Coach ──
+  async function runCoach() {
+    if (!selectedFear) { alert('Please select your biggest presentation fear first.'); return; }
+    const extra = document.getElementById('c-extra').value.trim();
+
+    setLoading('c', true);
+    try {
+      const prompt = `You are a compassionate, practical presentation confidence coach for Malaysian polytechnic students and staff at Politeknik Port Dickson (PPD).
+
+A presenter has shared their biggest fear: "${selectedFear}"
+${extra ? `Additional context: "${extra}"` : ''}
+
+This person may be a diploma student, lecturer, or staff member who has to present in English and is feeling genuinely anxious.
+
+Create a warm, practical, 3-part confidence plan:
+
+1. WHY THIS FEAR IS NORMAL (2–3 sentences — validate their feeling, make them feel understood)
+
+2. YOUR 5 PERSONALISED STRATEGIES (5 specific, actionable tips that directly address THIS specific fear — not generic advice. Be concrete and specific.)
+
+3. YOUR POWER STATEMENT (a short, memorable affirmation they can repeat to themselves — make it specific to their fear, natural, and not cringe-worthy)
+
+Keep the tone warm, encouraging, and practical. Write like a supportive teacher, not a motivational poster. Use simple English.`;
+
+      const result = await callClaude(prompt);
+      document.getElementById('c-output').textContent = result;
+      document.getElementById('c-result').classList.add('show');
+    } catch(e) {
+      document.getElementById('c-output').textContent = 'Sorry, something went wrong. Please try again.';
+      document.getElementById('c-result').classList.add('show');
+    }
+    setLoading('c', false);
+  }
+
+  // ── Helpers ──
+  function setLoading(prefix, on) {
+    document.getElementById(prefix + '-loader').classList.toggle('show', on);
+    document.getElementById(prefix + '-btn').disabled = on;
+    if (!on && document.getElementById(prefix + '-result').classList.contains('show')) {
+      document.getElementById(prefix + '-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function copyResult(id) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    });
+  }
+
+  // ── Breathing animation label ──
+  const phases = ['Breathe In…','Hold…','Breathe Out…','Pause…'];
+  const durations = [4000, 4000, 4000, 2000];
+  let phaseIdx = 0;
+  function nextBreath() {
+    document.getElementById('breathText').textContent = phases[phaseIdx];
+    phaseIdx = (phaseIdx + 1) % phases.length;
+    setTimeout(nextBreath, durations[phaseIdx]);
+  }
+  setTimeout(nextBreath, 0);
+</script>
+</body>
+</html>
